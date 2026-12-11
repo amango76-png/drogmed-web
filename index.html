@@ -114,6 +114,7 @@
         .category-card ul { list-style: none; }
         .category-card li { margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative; transition: color 0.3s; }
         .category-card li:hover { color: var(--primary); }
+        .category-card li { cursor: pointer; }
         .category-card li::before { content: "▸"; color: var(--accent); position: absolute; left: 0; font-weight: bold; transition: transform 0.3s; }
         .category-card li:hover::before { transform: translateX(5px); }
 
@@ -298,7 +299,7 @@
                         <li>Materiales Descartables</li>
                         <li>Electrodos Médicos</li>
                         <li>Papeles para Equipos</li>
-                        <li>Tiras Reactivas One Call Plus x50</li>
+                        <li data-marca="One Call Plus">Tiras Reactivas One Call Plus x50</li>
                     </ul>
                 </div>
 
@@ -783,6 +784,22 @@
             if (e.key === 'Enter') window.sendBotMessage();
         });
         document.getElementById('salesBotSend').addEventListener('click', () => window.sendBotMessage());
+    </script>
+    <!-- PostHog: clics en productos del catálogo -->
+    <script>
+        document.querySelectorAll('.category-card li').forEach(function (item) {
+            item.addEventListener('click', function () {
+                if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+                var card = item.closest('.category-card');
+                var titulo = card ? card.querySelector('h3') : null;
+                var props = {
+                    producto: item.textContent.trim(),
+                    categoria: titulo ? titulo.textContent.trim() : ''
+                };
+                if (item.dataset.marca) props.marca = item.dataset.marca;
+                window.posthog.capture('producto_catalogo_click', props);
+            });
+        });
     </script>
 </body>
 </html>
